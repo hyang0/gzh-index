@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生有可恋 · 公众号文章索引</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f5;
+  --bg-card: #ffffff;
+  --bg-hover: #fef9f3;
+  --text: #2c2417;
+  --text-secondary: #7a6e5d;
+  --text-muted: #b0a48e;
+  --accent: #c0582e;
+  --accent-light: #e8a67c;
+  --accent-bg: #fdf2eb;
+  --border: #e8dfd3;
+  --border-light: #f0e9df;
+  --tag-original: #2e7d6a;
+  --tag-original-bg: #e6f5f0;
+  --tag-image: #9c6bb5;
+  --tag-image-bg: #f3ecf7;
+  --tag-deleted: #c44;
+  --tag-deleted-bg: #fde8e8;
+  --shadow-sm: 0 1px 3px rgba(44,36,23,0.06);
+  --shadow-md: 0 4px 12px rgba(44,36,23,0.08);
+  --shadow-lg: 0 8px 30px rgba(44,36,23,0.1);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: 0.2s ease;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== HERO ===== */
+.hero {
+  background: linear-gradient(135deg, #2c2417 0%, #4a3728 50%, #5c3d2e 100%);
+  color: #fff;
+  padding: 60px 20px 50px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 30% 50%, rgba(192,88,46,0.15) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 30%, rgba(232,166,124,0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+.hero-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  position: relative;
+  margin-bottom: 8px;
+}
+.hero-title span {
+  background: linear-gradient(135deg, #fff 30%, #e8a67c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 1rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.65);
+  letter-spacing: 0.15em;
+  position: relative;
+}
+
+/* ===== STATS BAR ===== */
+.stats-bar {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+.stats-bar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.stat-chip .num {
+  font-weight: 700;
+  font-size: 1rem;
+}
+.stat-chip.total { background: var(--accent-bg); color: var(--accent); }
+.stat-chip.original { background: var(--tag-original-bg); color: var(--tag-original); }
+.stat-chip.image { background: var(--tag-image-bg); color: var(--tag-image); }
+.stat-chip.deleted { background: var(--tag-deleted-bg); color: var(--tag-deleted); }
+.stat-chip.date-range { background: #f0e9df; color: var(--text-secondary); font-size: 0.8rem; }
+
+/* ===== YEAR CHART ===== */
+.year-chart {
+  max-width: 1200px;
+  margin: 24px auto 0;
+  padding: 0 20px;
+}
+.year-chart-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+}
+.year-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 80px;
+}
+.year-bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+}
+.year-bar {
+  width: 100%;
+  max-width: 60px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(to top, var(--accent), var(--accent-light));
+  min-height: 4px;
+  transition: height 0.6s cubic-bezier(0.22,1,0.36,1);
+  position: relative;
+  cursor: pointer;
+}
+.year-bar:hover { opacity: 0.85; }
+.year-bar .count-tip {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.year-bar:hover .count-tip { opacity: 1; }
+.year-bar-label {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* ===== CONTROLS ===== */
+.controls {
+  max-width: 1200px;
+  margin: 24px auto 0;
+  padding: 0 20px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+.search-box input {
+  width: 100%;
+  padding: 10px 16px 10px 40px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-family: inherit;
+  background: var(--bg-card);
+  color: var(--text);
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+.search-box input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(192,88,46,0.1);
+}
+.search-box::before {
+  content: '🔍';
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+
+.filter-btn {
+  padding: 9px 18px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.filter-btn:hover { border-color: var(--accent-light); color: var(--accent); }
+.filter-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.sort-btn {
+  padding: 9px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sort-btn:hover { border-color: var(--accent-light); color: var(--accent); }
+.sort-btn.active { border-color: var(--accent); color: var(--accent); }
+
+/* ===== SECTION ===== */
+.section {
+  max-width: 1200px;
+  margin: 32px auto 0;
+  padding: 0 20px;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border);
+}
+.section-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+.section-icon.original { background: var(--tag-original-bg); }
+.section-icon.image { background: var(--tag-image-bg); }
+.section-icon.deleted { background: var(--tag-deleted-bg); }
+
+.section-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.section-count {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+/* ===== ARTICLE LIST ===== */
+.article-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.article-item {
+  display: grid;
+  grid-template-columns: 100px 1fr auto;
+  gap: 16px;
+  align-items: start;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid transparent;
+}
+.article-item:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+  transform: translateX(4px);
+}
+.article-item.deleted-item {
+  opacity: 0.6;
+  background: #fef8f8;
+}
+.article-item.deleted-item:hover { opacity: 0.85; }
+.article-item.deleted-item .article-title { text-decoration: line-through; }
+
+.article-date {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding-top: 3px;
+  white-space: nowrap;
+}
+.article-main {
+  min-width: 0;
+}
+.article-title {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.5;
+  margin-bottom: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.article-item:hover .article-title { color: var(--accent); }
+.article-summary {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.article-meta {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.article-meta span { display: inline-flex; align-items: center; gap: 3px; }
+
+.article-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding-top: 3px;
+  white-space: nowrap;
+}
+.stat-reads, .stat-likes {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.stat-reads .num, .stat-likes .num { font-weight: 600; }
+.stat-likes.has-likes { color: var(--accent); }
+
+.tag-badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.tag-badge.img { background: var(--tag-image-bg); color: var(--tag-image); }
+.tag-badge.del { background: var(--tag-deleted-bg); color: var(--tag-deleted); }
+
+/* ===== LOAD MORE ===== */
+.load-more-wrap {
+  text-align: center;
+  padding: 32px 20px;
+}
+.load-more-btn {
+  padding: 12px 40px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.load-more-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text-muted);
+}
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+.empty-state .text { font-size: 0.95rem; }
+
+/* ===== FOOTER ===== */
+.footer {
+  text-align: center;
+  padding: 40px 20px 32px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+  margin-top: 48px;
+}
+
+/* ===== BACK TO TOP ===== */
+.back-top {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.back-top.show { opacity: 1; transform: translateY(0); }
+.back-top:hover { background: #a9461f; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .hero { padding: 40px 16px 36px; }
+  .hero-sub { font-size: 0.85rem; }
+  .stats-bar-inner { gap: 8px; }
+  .stat-chip { padding: 5px 10px; font-size: 0.78rem; }
+  .stat-chip .num { font-size: 0.9rem; }
+  .article-item {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 14px 16px;
+  }
+  .article-date { font-size: 0.75rem; }
+  .article-stats { flex-direction: row; align-items: center; gap: 10px; }
+  .year-bars { height: 60px; }
+  .controls { gap: 6px; }
+  .search-box { min-width: 160px; }
+  .filter-btn, .sort-btn { padding: 7px 12px; font-size: 0.8rem; }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.article-item { animation: fadeIn 0.3s ease both; }
+.article-item:nth-child(n+21) { animation: none; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <h1 class="hero-title"><span>生有可恋</span></h1>
+  <p class="hero-sub">微信公众号 · 文章索引</p>
+</div>
+
+<!-- Sticky Stats Bar -->
+<div class="stats-bar" id="statsBar">
+  <div class="stats-bar-inner">
+    <div class="stat-chip total"><span>共</span><span class="num" id="statTotal">0</span><span>篇</span></div>
+    <div class="stat-chip original">✍️ <span>原创</span><span class="num" id="statOriginal">0</span></div>
+    <div class="stat-chip image">🖼️ <span>图片</span><span class="num" id="statImage">0</span></div>
+    <div class="stat-chip deleted">🗑️ <span>已删</span><span class="num" id="statDeleted">0</span></div>
+    <div class="stat-chip date-range">📅 <span id="statRange">—</span></div>
+  </div>
+</div>
+
+<!-- Year Chart -->
+<div class="year-chart" id="yearChart"></div>
+
+<!-- Controls -->
+<div class="controls" id="controls">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="搜索文章标题..." autocomplete="off">
+  </div>
+  <button class="filter-btn active" data-filter="all">全部</button>
+  <button class="filter-btn" data-filter="original">原创</button>
+  <button class="filter-btn" data-filter="image">图片</button>
+  <button class="filter-btn" data-filter="deleted">已删除</button>
+  <button class="sort-btn active" data-sort="date">📅 时间</button>
+  <button class="sort-btn" data-sort="reads">👁 阅读</button>
+  <button class="sort-btn" data-sort="likes">👍 点赞</button>
+</div>
+
+<!-- Original Articles Section -->
+<div class="section" id="sectionOriginal">
+  <div class="section-header">
+    <div class="section-icon original">✍️</div>
+    <h2 class="section-title">原创文章</h2>
+    <span class="section-count" id="originalCount"></span>
+  </div>
+  <div class="article-list" id="originalList"></div>
+  <div class="load-more-wrap" id="originalMore" style="display:none">
+    <button class="load-more-btn" onclick="loadMore('original')">加载更多</button>
+  </div>
+</div>
+
+<!-- Image Sharing Section -->
+<div class="section" id="sectionImage">
+  <div class="section-header">
+    <div class="section-icon image">🖼️</div>
+    <h2 class="section-title">图片分享</h2>
+    <span class="section-count" id="imageCount"></span>
+  </div>
+  <div class="article-list" id="imageList"></div>
+</div>
+
+<!-- Deleted Articles Section -->
+<div class="section" id="sectionDeleted">
+  <div class="section-header">
+    <div class="section-icon deleted">🗑️</div>
+    <h2 class="section-title">已删除文章</h2>
+    <span class="section-count" id="deletedCount"></span>
+  </div>
+  <div class="article-list" id="deletedList"></div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <p>生有可恋 · 文章索引 · 数据更新于 2026-06-13</p>
+</div>
+
+<!-- Back to Top -->
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script src="articles_data.js"></script>
+<script>
+(function() {
+  // Parse articles: [title, url, date, reads, likes, summary, isOriginal, isDeleted]
+  const ALL = ARTICLES.map((a, i) => ({
+    title: a[0],
+    url: a[1],
+    date: a[2],
+    reads: a[3],
+    likes: a[4],
+    summary: a[5],
+    isOriginal: a[6],
+    isDeleted: a[7],
+    idx: i
+  }));
+
+  // Stats
+  const originals = ALL.filter(a => a.isOriginal && !a.isDeleted);
+  const images = ALL.filter(a => !a.isOriginal && !a.isDeleted);
+  const deleted = ALL.filter(a => a.isDeleted);
+
+  document.getElementById('statTotal').textContent = ALL.length;
+  document.getElementById('statOriginal').textContent = originals.length;
+  document.getElementById('statImage').textContent = images.length;
+  document.getElementById('statDeleted').textContent = deleted.length;
+
+  // Date range
+  const dates = ALL.filter(a => a.date).map(a => a.date).sort();
+  if (dates.length) {
+    document.getElementById('statRange').textContent = dates[0] + ' ~ ' + dates[dates.length-1];
+  }
+
+  // Year chart
+  const yearCounts = {};
+  ALL.forEach(a => {
+    if (a.date) {
+      const y = a.date.slice(0, 4);
+      yearCounts[y] = (yearCounts[y] || 0) + 1;
+    }
+  });
+  const years = Object.keys(yearCounts).sort();
+  const maxCount = Math.max(...Object.values(yearCounts));
+  const chartHTML = `
+    <div class="year-chart-title">年度发布统计</div>
+    <div class="year-bars">
+      ${years.map(y => `
+        <div class="year-bar-group" data-year="${y}">
+          <div class="year-bar" style="height:${Math.max(4, (yearCounts[y]/maxCount)*100)}%" title="${y}年：${yearCounts[y]}篇">
+            <span class="count-tip">${yearCounts[y]}</span>
+          </div>
+          <span class="year-bar-label">${y}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('yearChart').innerHTML = chartHTML;
+
+  // Year bar click → filter
+  document.querySelectorAll('.year-bar-group').forEach(g => {
+    g.addEventListener('click', () => {
+      const y = g.dataset.year;
+      const input = document.getElementById('searchInput');
+      if (input.value === y) {
+        input.value = '';
+      } else {
+        input.value = y;
+      }
+      render();
+    });
+  });
+
+  // State
+  let currentFilter = 'all';
+  let currentSort = 'date';
+  let searchQuery = '';
+  const PAGE_SIZE = 30;
+  let shownCounts = { original: PAGE_SIZE, image: PAGE_SIZE, deleted: PAGE_SIZE };
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  // Sort buttons
+  document.querySelectorAll('.sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentSort = btn.dataset.sort;
+      render();
+    });
+  });
+
+  // Search
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    searchQuery = e.target.value.trim().toLowerCase();
+    shownCounts = { original: PAGE_SIZE, image: PAGE_SIZE, deleted: PAGE_SIZE };
+    render();
+  });
+
+  // Sort helper
+  function sortArticles(list) {
+    const sorted = [...list];
+    if (currentSort === 'date') {
+      sorted.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    } else if (currentSort === 'reads') {
+      sorted.sort((a, b) => b.reads - a.reads);
+    } else if (currentSort === 'likes') {
+      sorted.sort((a, b) => b.likes - a.likes);
+    }
+    return sorted;
+  }
+
+  // Filter helper
+  function filterArticles(list) {
+    if (!searchQuery) return list;
+    return list.filter(a => a.title.toLowerCase().includes(searchQuery) || a.date.includes(searchQuery) || a.summary.toLowerCase().includes(searchQuery));
+  }
+
+  // Render article item
+  function renderItem(a, type) {
+    const dateStr = a.date || '日期不详';
+    const isDeleted = type === 'deleted';
+    const isImage = type === 'image';
+    const likesClass = a.likes > 0 ? 'has-likes' : '';
+    let badge = '';
+    if (isImage) badge = '<span class="tag-badge img">图片</span>';
+    if (isDeleted) badge = '<span class="tag-badge del">已删</span>';
+
+    return `<a class="article-item${isDeleted ? ' deleted-item' : ''}" href="${isDeleted ? '#' : a.url}" ${isDeleted ? '' : 'target="_blank"'} rel="noopener">
+      <div class="article-date">${dateStr}</div>
+      <div class="article-main">
+        <div class="article-title">${badge}${escHTML(a.title)}</div>
+        ${a.summary ? `<div class="article-summary">${escHTML(a.summary)}</div>` : ''}
+        <div class="article-meta">
+          <span>👁 ${formatNum(a.reads)}</span>
+          <span>👍 ${formatNum(a.likes)}</span>
+        </div>
+      </div>
+      <div class="article-stats">
+      </div>
+    </a>`;
+  }
+
+  function escHTML(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function formatNum(n) {
+    if (n >= 10000) return (n/10000).toFixed(1) + 'w';
+    if (n >= 1000) return (n/1000).toFixed(1) + 'k';
+    return n;
+  }
+
+  // Main render
+  function render() {
+    const filteredOriginal = filterArticles(sortArticles(originals));
+    const filteredImage = filterArticles(sortArticles(images));
+    const filteredDeleted = filterArticles(sortArticles(deleted));
+
+    // Show/hide sections based on filter
+    const showOrig = currentFilter === 'all' || currentFilter === 'original';
+    const showImg = currentFilter === 'all' || currentFilter === 'image';
+    const showDel = currentFilter === 'all' || currentFilter === 'deleted';
+
+    document.getElementById('sectionOriginal').style.display = showOrig ? '' : 'none';
+    document.getElementById('sectionImage').style.display = showImg ? '' : 'none';
+    document.getElementById('sectionDeleted').style.display = showDel ? '' : 'none';
+
+    // Original
+    if (showOrig) {
+      const count = filteredOriginal.length;
+      document.getElementById('originalCount').textContent = count + ' 篇';
+      const shown = filteredOriginal.slice(0, shownCounts.original);
+      document.getElementById('originalList').innerHTML = shown.length
+        ? shown.map(a => renderItem(a, 'original')).join('')
+        : '<div class="empty-state"><div class="icon">📝</div><div class="text">暂无匹配的原创文章</div></div>';
+      const moreEl = document.getElementById('originalMore');
+      if (shownCounts.original < count) {
+        moreEl.style.display = '';
+        moreEl.querySelector('.load-more-btn').textContent = `加载更多（剩余 ${count - shownCounts.original} 篇）`;
+      } else {
+        moreEl.style.display = 'none';
+      }
+    }
+
+    // Image
+    if (showImg) {
+      const count = filteredImage.length;
+      document.getElementById('imageCount').textContent = count + ' 篇';
+      document.getElementById('imageList').innerHTML = count
+        ? filteredImage.map(a => renderItem(a, 'image')).join('')
+        : '<div class="empty-state"><div class="icon">🖼️</div><div class="text">暂无匹配的图片分享</div></div>';
+    }
+
+    // Deleted
+    if (showDel) {
+      const count = filteredDeleted.length;
+      document.getElementById('deletedCount').textContent = count + ' 篇';
+      document.getElementById('deletedList').innerHTML = count
+        ? filteredDeleted.map(a => renderItem(a, 'deleted')).join('')
+        : '<div class="empty-state"><div class="icon">🗑️</div><div class="text">暂无匹配的已删除文章</div></div>';
+    }
+  }
+
+  // Load more
+  window.loadMore = function(type) {
+    shownCounts[type] += PAGE_SIZE;
+    render();
+  };
+
+  // Back to top
+  window.addEventListener('scroll', () => {
+    document.getElementById('backTop').classList.toggle('show', window.scrollY > 400);
+  });
+
+  // Initial render
+  render();
+})();
+</script>
+
+</body>
+</html>
